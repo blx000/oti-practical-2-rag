@@ -1,0 +1,52 @@
+name: oti-p2-rag
+
+services:
+  db:
+    image: pgvector/pgvector:0.8.1-pg16
+    environment:
+      POSTGRES_DB: rag
+      POSTGRES_USER: rag
+      POSTGRES_PASSWORD: rag-local
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U rag -d rag"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  ollama:
+    image: ollama/ollama:0.13.0
+    environment:
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+    volumes:
+      - ollama-models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+
+  app:
+    build: .
+    init: true
+    command: ["sleep", "infinity"]
+    environment:
+      DATABASE_URL: postgresql://rag:rag-local@db/rag
+      OLLAMA_URL: http://ollama:11434
+      HF_HOME: /models
+      TOKENIZERS_PARALLELISM: "false"
+      OMP_NUM_THREADS: "2"
+    volumes:
+      - ./documents:/work/documents:ro
+      - huggingface-models:/models
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  ollama-models:
+  huggingface-models:
