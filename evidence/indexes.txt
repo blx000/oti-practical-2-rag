@@ -1,0 +1,36 @@
+ pgvector
+----------
+ 0.8.1
+(1 row)
+
+        indexname         |                                           indexdef
+--------------------------+----------------------------------------------------------------------------------------------
+ chunks_codes_gin         | CREATE INDEX chunks_codes_gin ON public.chunks USING gin (codes)
+ chunks_embedding_hnsw    | CREATE INDEX chunks_embedding_hnsw ON public.chunks USING hnsw (embedding vector_cosine_ops)
+ chunks_path_position_key | CREATE UNIQUE INDEX chunks_path_position_key ON public.chunks USING btree (path, "position")
+ chunks_pkey              | CREATE UNIQUE INDEX chunks_pkey ON public.chunks USING btree (id)
+ chunks_search_gin        | CREATE INDEX chunks_search_gin ON public.chunks USING gin (search_text)
+(5 rows)
+
+ANALYZE
+                  QUERY PLAN
+-----------------------------------------------
+ Limit
+   InitPlan 1 (returns $0)
+     ->  Seq Scan on chunks chunks_1
+           Filter: (id = 1)
+   ->  Sort
+         Sort Key: ((chunks.embedding <=> $0))
+         ->  Seq Scan on chunks
+(7 rows)
+
+SET
+                       QUERY PLAN
+---------------------------------------------------------
+ Limit
+   InitPlan 1 (returns $0)
+     ->  Index Scan using chunks_pkey on chunks chunks_1
+           Index Cond: (id = 1)
+   ->  Index Scan using chunks_embedding_hnsw on chunks
+         Order By: (embedding <=> $0)
+(6 rows)

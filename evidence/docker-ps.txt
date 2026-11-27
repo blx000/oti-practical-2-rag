@@ -1,0 +1,4 @@
+CONTAINER ID   IMAGE                          COMMAND                  CREATED              STATUS                    PORTS       NAMES
+1ae4549afe44   oti-p2-rag-app                 "sleep infinity"         About a minute ago   Up About a minute                     oti-p2-rag-app-1
+8f8c0eb724bb   pgvector/pgvector:0.8.1-pg16   "docker-entrypoint.s…"   20 minutes ago       Up 20 minutes (healthy)   5432/tcp    oti-p2-rag-db-1
+39e555f5bcf4   ollama/ollama:0.13.0           "/bin/ollama serve"      20 minutes ago       Up 20 minutes (healthy)   11434/tcp   oti-p2-rag-ollama-1
